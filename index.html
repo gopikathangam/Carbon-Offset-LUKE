@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carbon Offspring — Chikmagalur District Carbon Economy Pilot</title>
+    <meta name="description" content="Carbon Offspring: Tokenized, verified carbon credits from Chikmagalur — transparent, traceable, and community-first carbon monetization.">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://carbon-offspring.example.com/">
+    <meta property="og:title" content="Carbon Offspring — Chikmagalur District Carbon Economy Pilot">
+    <meta property="og:description" content="Tokenized, verified carbon credits from Chikmagalur — transparent, traceable, and community-first carbon monetization.">
+    <meta property="og:image" content="https://placehold.co/1200x630/0F5E3B/FFFFFF?text=Carbon+Offspring\n25,000+ha+•+₹20Cr+(Year+3)">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://carbon-offspring.example.com/">
+    <meta property="twitter:title" content="Carbon Offspring — Chikmagalur District Carbon Economy Pilot">
+    <meta property="twitter:description" content="Tokenized, verified carbon credits from Chikmagalur — transparent, traceable, and community-first carbon monetization.">
+    <meta property="twitter:image" content="https://placehold.co/1200x630/0F5E3B/FFFFFF?text=Carbon+Offspring\n25,000+ha+•+₹20Cr+(Year+3)">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+    
+    <!-- LeafletJS for Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <!-- Chart.js for Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F4F9F4;
+            color: #0B3B2E;
+        }
+        /* Custom styles for high contrast mode */
+        .high-contrast {
+            background-color: #000000;
+            color: #FFFFFF;
+        }
+        .high-contrast .bg-white, .high-contrast .bg-gray-50, .high-contrast .bg-soft-background, .high-contrast .bg-white\/80 {
+            background-color: #1a1a1a;
+            color: #FFFFFF;
+        }
+        .high-contrast .text-dark-accent {
+            color: #FFFFFF;
+        }
+        .high-contrast .text-forest-green {
+            color: #79C97C;
+        }
+        .high-contrast .border-gray-200 {
+            border-color: #444;
+        }
+        .high-contrast .text-dark-accent\/80, .high-contrast .text-dark-accent\/70 {
+             color: #cccccc;
+        }
+        .high-contrast #header {
+            background-color: #111;
+        }
+
+        /* Flowchart Connector Animation */
+        .connector {
+            position: absolute;
+            height: 2px;
+            background-color: #79C97C;
+            transform-origin: left;
+            transform: scaleX(0);
+            transition: transform 0.5s ease-in-out;
+        }
+        .connector.animated {
+            transform: scaleX(1);
+        }
+
+        /* Drawer styles */
+        #drawer {
+            transition: transform 0.3s ease-in-out;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'white': '#FFFFFF',
+                        'forest-green': '#0F5E3B',
+                        'mint': '#79C97C',
+                        'soft-background': '#F4F9F4',
+                        'dark-accent': '#0B3B2E',
+                    },
+                    borderRadius: {
+                        '2xl': '1rem',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="antialiased">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-dark-accent">Skip to main content</a>
+    
+    <!-- Header -->
+    <header id="header" class="bg-white/80 backdrop-blur-md sticky top-0 z-40 w-full border-b border-gray-200">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0">
+                    <a href="#" class="flex items-center space-x-2">
+                        <svg class="h-8 w-8 text-forest-green" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.5 14.5c-2.48 0-4.5-2.02-4.5-4.5S8.02 7.5 10.5 7.5c1.1 0 2.1.4 2.85 1.08L12 9.9v.01l-1.33 1.34c-.4-.3-.88-.47-1.42-.47-1.29 0-2.35 1.05-2.35 2.35s1.06 2.35 2.35 2.35c.78 0 1.46-.38 1.88-.95l1.52 1.3C13.25 16.03 11.95 16.5 10.5 16.5zm3.8-3.15c.5-.78.8-1.7.8-2.73 0-2.76-2.24-5-5-5S5 5.24 5 8c0 1.03.3 1.95.8 2.73l-.8.64V12c0 2.76 2.24 5 5 5s5-2.24 5-5v-.73l-.8-.64z" fill="currentColor"/>
+                        </svg>
+                        <span class="text-xl font-extrabold text-dark-accent tracking-tight">Carbon Offspring</span>
+                    </a>
+                </div>
+                <!-- Desktop Nav -->
+                <nav class="hidden md:flex md:items-center md:space-x-8">
+                    <a href="#flow" class="text-sm font-medium text-dark-accent hover:text-forest-green transition">Flow</a>
+                    <a href="#map" class="text-sm font-medium text-dark-accent hover:text-forest-green transition">Map</a>
+                    <a href="#impact" class="text-sm font-medium text-dark-accent hover:text-forest-green transition">Impact</a>
+                    <a href="#tech" class="text-sm font-medium text-dark-accent hover:text-forest-green transition">Tech</a>
+                    <a href="#partners" class="text-sm font-medium text-dark-accent hover:text-forest-green transition">Partners</a>
+                    <a href="#contact" class="text-sm font-medium text-dark-accent hover:text-forest-green transition">Get Involved</a>
+                </nav>
+                <div class="flex items-center space-x-4">
+                    <button onclick="openContactModal('deck')" class="hidden md:inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-2xl text-white bg-forest-green hover:bg-dark-accent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-forest-green transition">
+                        Request Pitch Deck
+                    </button>
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-button" class="md:hidden inline-flex items-center justify-center p-2 rounded-md text-dark-accent hover:text-forest-green hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-forest-green">
+                        <span class="sr-only">Open main menu</span>
+                        <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                        </svg>
+                    </button>
+                    <button id="contrast-toggle" class="p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-forest-green" aria-label="Toggle high contrast mode">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m4.93 19.07 1.41-1.41"/><path d="m17.66 6.34 1.41-1.41"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Nav -->
+        <div id="mobile-menu" class="hidden md:hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#flow" class="text-dark-accent hover:bg-mint hover:text-white block px-3 py-2 rounded-md text-base font-medium">Flow</a>
+                <a href="#map" class="text-dark-accent hover:bg-mint hover:text-white block px-3 py-2 rounded-md text-base font-medium">Map</a>
+                <a href="#impact" class="text-dark-accent hover:bg-mint hover:text-white block px-3 py-2 rounded-md text-base font-medium">Impact</a>
+                <a href="#tech" class="text-dark-accent hover:bg-mint hover:text-white block px-3 py-2 rounded-md text-base font-medium">Tech</a>
+                <a href="#partners" class="text-dark-accent hover:bg-mint hover:text-white block px-3 py-2 rounded-md text-base font-medium">Partners</a>
+                <a href="#contact" class="text-dark-accent hover:bg-mint hover:text-white block px-3 py-2 rounded-md text-base font-medium">Get Involved</a>
+                <button onclick="openContactModal('deck')" class="w-full text-left bg-forest-green text-white block px-3 py-2 rounded-md text-base font-medium mt-2">Request Pitch Deck</button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+        <!-- Hero Section -->
+        <section id="hero" class="py-20 md:py-32">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h1 class="text-4xl md:text-6xl font-extrabold text-dark-accent tracking-tight">
+                        Carbon Offspring — Turn Chikmagalur’s Carbon into <span class="text-forest-green">Community Wealth</span>
+                    </h1>
+                    <p class="mt-4 max-w-2xl mx-auto text-lg md:text-xl text-dark-accent/80">
+                        25,000 ha &middot; 480,000 tCO₂e/year (target) &middot; Transparent. Traceable. Equitable.
+                    </p>
+                    <div class="mt-8 flex justify-center gap-4 flex-wrap">
+                        <button onclick="openContactModal('partner')" class="px-8 py-3 bg-forest-green text-white font-medium rounded-2xl hover:bg-dark-accent transition shadow-lg">Partner with Us</button>
+                        <a href="#flow" class="px-8 py-3 bg-white text-forest-green font-medium rounded-2xl hover:bg-gray-100 transition shadow-lg border border-gray-200">View Flowchart</a>
+                    </div>
+                </div>
+                <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                    <div class="p-4 bg-white/50 rounded-2xl shadow-sm">
+                        <p class="text-2xl font-bold text-forest-green">25,000 ha</p>
+                        <p class="text-sm text-dark-accent/70">Project Area</p>
+                    </div>
+                    <div class="p-4 bg-white/50 rounded-2xl shadow-sm">
+                        <p class="text-2xl font-bold text-forest-green">₹20 Cr</p>
+                        <p class="text-sm text-dark-accent/70">Year 3 Revenue (Est.)</p>
+                    </div>
+                    <div class="p-4 bg-white/50 rounded-2xl shadow-sm">
+                        <p class="text-2xl font-bold text-forest-green">22-28%</p>
+                        <p class="text-sm text-dark-accent/70">Stakeholder ROI</p>
+                    </div>
+                    <div class="p-4 bg-white/50 rounded-2xl shadow-sm">
+                        <p class="text-2xl font-bold text-forest-green">4,000</p>
+                        <p class="text-sm text-dark-accent/70">Households Benefited</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Flowchart Section -->
+        <section id="flow" class="py-20 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-dark-accent">End-to-End Project Flow</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-dark-accent/80">Follow the carbon credit journey from forest to finance. Click a node for details.</p>
+                    <button id="play-flow-btn" class="mt-4 px-6 py-2 bg-mint text-dark-accent font-medium rounded-2xl hover:bg-forest-green hover:text-white transition">Play Flow</button>
+                </div>
+                <div id="flowchart-container" class="relative hidden lg:flex items-start justify-between">
+                    <!-- Flowchart nodes will be injected here by JS -->
+                </div>
+                <div id="flowchart-container-mobile" class="relative lg:hidden space-y-8">
+                     <!-- Mobile flowchart nodes will be injected here by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Map Section -->
+        <section id="map" class="py-20">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-dark-accent">Project Landscape — 25,000 ha</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-dark-accent/80">Explore the project zones in Chikmagalur. Toggle layers and use the timeline to see projected growth.</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-lg">
+                    <div id="map-container" class="h-[500px] w-full rounded-2xl" role="application" aria-label="Interactive map of project area"></div>
+                    <div class="mt-4 p-4 rounded-2xl bg-soft-background">
+                        <label for="map-timeline" class="block text-sm font-medium text-dark-accent">Sequestration Growth (2025-2028)</label>
+                        <input id="map-timeline" type="range" min="2025" max="2028" value="2025" step="1" class="w-full h-2 bg-mint rounded-lg appearance-none cursor-pointer">
+                        <div class="flex justify-between text-xs text-dark-accent mt-2">
+                            <span>2025</span>
+                            <span>2026</span>
+                            <span>2027</span>
+                            <span>2028</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Timeline & Projections Section -->
+        <section id="impact" class="py-20 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-dark-accent">Projected Growth & Impact</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-dark-accent/80">Use the slider to see our year-on-year targets for sequestration, revenue, and community benefit.</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <div class="mb-8">
+                            <label for="impact-slider" class="block text-xl font-bold text-dark-accent mb-2">Year: <span id="impact-year-label">2025</span></label>
+                            <input id="impact-slider" type="range" min="2025" max="2028" value="2025" step="1" class="w-full h-3 bg-mint rounded-lg appearance-none cursor-pointer">
+                        </div>
+                        <div id="impact-cards" class="grid grid-cols-2 gap-4">
+                            <!-- Dynamic cards here -->
+                        </div>
+                    </div>
+                    <div class="w-full h-64 md:h-80">
+                        <canvas id="sequestration-chart" role="img" aria-label="Line chart showing sequestration curve from 2025 to 2028"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tokenization Demo Section -->
+        <section id="tech" class="py-20">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-dark-accent">How Tokenization Works</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-dark-accent/80">Our blockchain layer brings unparalleled transparency and traceability to every carbon credit.</p>
+                </div>
+                <div class="max-w-4xl mx-auto bg-white p-8 rounded-2xl shadow-lg">
+                    <ol class="relative border-l border-mint">                  
+                        <li class="mb-10 ml-6">            
+                            <span class="absolute flex items-center justify-center w-6 h-6 bg-mint rounded-full -left-3 ring-8 ring-white">
+                                <svg class="w-2.5 h-2.5 text-dark-accent" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20"><path d="M20 4a2 2 0 0 0-2-2h-2V1a1 1 0 0 0-2 0v1h-3V1a1 1 0 0 0-2 0v1H6V1a1 1 0 0 0-2 0v1H2a2 2 0 0 0-2 2v2h20V4Z"/><path d="M0 18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8H0v10Zm5-8h10a1 1 0 0 1 0 2H5a1 1 0 0 1 0-2Z"/></svg>
+                            </span>
+                            <h3 class="flex items-center mb-1 text-lg font-semibold text-dark-accent">1. Token Minting</h3>
+                            <p class="text-base font-normal text-dark-accent/80">Each verified carbon credit (VCU) is minted as a unique, non-fungible token (NFT) on a public blockchain.</p>
+                        </li>
+                        <li class="mb-10 ml-6">
+                            <span class="absolute flex items-center justify-center w-6 h-6 bg-mint rounded-full -left-3 ring-8 ring-white">
+                               <svg class="w-2.5 h-2.5 text-dark-accent" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20"><path d="M20 4a2 2 0 0 0-2-2h-2V1a1 1 0 0 0-2 0v1h-3V1a1 1 0 0 0-2 0v1H6V1a1 1 0 0 0-2 0v1H2a2 2 0 0 0-2 2v2h20V4Z"/><path d="M0 18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8H0v10Zm5-8h10a1 1 0 0 1 0 2H5a1 1 0 0 1 0-2Z"/></svg>
+                            </span>
+                            <h3 class="mb-1 text-lg font-semibold text-dark-accent">2. Metadata Embedding</h3>
+                            <p class="text-base font-normal text-dark-accent/80">Crucial data (PDD link, verifier certificate, GPS coordinates, issuance date) is permanently linked to the token.</p>
+                        </li>
+                        <li class="mb-10 ml-6">
+                           <span class="absolute flex items-center justify-center w-6 h-6 bg-mint rounded-full -left-3 ring-8 ring-white">
+                               <svg class="w-2.5 h-2.5 text-dark-accent" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20"><path d="M20 4a2 2 0 0 0-2-2h-2V1a1 1 0 0 0-2 0v1h-3V1a1 1 0 0 0-2 0v1H6V1a1 1 0 0 0-2 0v1H2a2 2 0 0 0-2 2v2h20V4Z"/><path d="M0 18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8H0v10Zm5-8h10a1 1 0 0 1 0 2H5a1 1 0 0 1 0-2Z"/></svg>
+                            </span>
+                            <h3 class="mb-1 text-lg font-semibold text-dark-accent">3. Marketplace Listing & Provenance</h3>
+                            <p class="text-base font-normal text-dark-accent/80">Tokens are listed on exchanges for corporate buyers. Every transaction is recorded, creating an immutable chain of custody.</p>
+                        </li>
+                    </ol>
+                    <div class="text-center mt-8">
+                        <button id="mint-demo-btn" class="px-8 py-3 bg-forest-green text-white font-medium rounded-2xl hover:bg-dark-accent transition shadow-lg">Mint Demo Token</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Revenue Distribution Section -->
+        <section id="revenue" class="py-20 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-dark-accent">Equitable Revenue Distribution</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-dark-accent/80">Our model ensures proceeds are shared fairly, directly benefiting the communities stewarding the land. Adjust the sliders to see the impact.</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div class="w-full h-80 md:h-96">
+                        <canvas id="revenue-chart" role="img" aria-label="Doughnut chart showing revenue distribution percentages"></canvas>
+                    </div>
+                    <div>
+                        <div class="space-y-4" id="revenue-sliders">
+                            <!-- Sliders will be injected here -->
+                        </div>
+                        <div class="mt-8 p-6 bg-soft-background rounded-2xl text-center">
+                            <p class="text-sm text-dark-accent/70">Based on Year 3 revenue of ₹20 Cr</p>
+                            <p class="text-lg font-medium text-dark-accent">Projected payout per household:</p>
+                            <p id="payout-amount" class="text-3xl font-bold text-forest-green">₹17,500</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Partners Section -->
+        <section id="partners" class="py-20">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-dark-accent">Our Partners & Roles</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-dark-accent/80">Collaboration is key. We work with leading organizations across audit, technology, standards, and governance.</p>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8">
+                    <!-- Partner cards -->
+                    <div class="p-6 bg-white rounded-2xl shadow-sm text-center flex flex-col items-center justify-center">
+                        <img src="https://placehold.co/120x40/eeeeee/0B3B2E?text=CGS+Green" alt="CGS Green Logo" class="mx-auto h-10 mb-4 object-contain">
+                        <h3 class="font-bold">CGS Green</h3>
+                        <p class="text-sm text-dark-accent/70">Audit & Baseline</p>
+                    </div>
+                    <div class="p-6 bg-white rounded-2xl shadow-sm text-center flex flex-col items-center justify-center">
+                        <img src="https://placehold.co/120x40/eeeeee/0B3B2E?text=LUKE" alt="LUKE Logo" class="mx-auto h-10 mb-4 object-contain">
+                        <h3 class="font-bold">LUKE</h3>
+                        <p class="text-sm text-dark-accent/70">Blockchain & Developer</p>
+                    </div>
+                    <div class="p-6 bg-white rounded-2xl shadow-sm text-center flex flex-col items-center justify-center">
+                        <img src="https://placehold.co/120x40/eeeeee/0B3B2E?text=Gold+Standard" alt="Gold Standard Logo" class="mx-auto h-10 mb-4 object-contain">
+                        <h3 class="font-bold">Gold Standard / Verra</h3>
+                        <p class="text-sm text-dark-accent/70">Standards</p>
+                    </div>
+                    <div class="p-6 bg-white rounded-2xl shadow-sm text-center flex flex-col items-center justify-center">
+                        <img src="https://placehold.co/120x40/eeeeee/0B3B2E?text=TÜV+SÜD" alt="TÜV SÜD Logo" class="mx-auto h-10 mb-4 object-contain">
+                        <h3 class="font-bold">TÜV SÜD / Earthood</h3>
+                        <p class="text-sm text-dark-accent/70">Verifier</p>
+                    </div>
+                    <div class="p-6 bg-white rounded-2xl shadow-sm text-center col-span-2 md:col-span-1 flex flex-col items-center justify-center">
+                        <img src="https://placehold.co/120x40/eeeeee/0B3B2E?text=Governance" alt="Governance Logo" class="mx-auto h-10 mb-4 object-contain">
+                        <h3 class="font-bold">Forest Dept. / Panchayats</h3>
+                        <p class="text-sm text-dark-accent/70">Governance</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-20 bg-dark-accent text-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                 <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-extrabold">Get Involved</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-white/80">Whether you're an investor, corporate partner, or NGO, let's connect to build a sustainable future.</p>
+                </div>
+                <div class="max-w-2xl mx-auto bg-white/10 p-8 rounded-2xl" id="contact-form-container">
+                    <form action="#" method="POST">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div>
+                                <label for="name" class="block text-sm font-medium">Name</label>
+                                <input type="text" name="name" id="name" required class="mt-1 block w-full bg-white/10 border-white/20 rounded-2xl shadow-sm py-2 px-3 focus:outline-none focus:ring-mint focus:border-mint">
+                            </div>
+                            <div>
+                                <label for="organization" class="block text-sm font-medium">Organization</label>
+                                <input type="text" name="organization" id="organization" required class="mt-1 block w-full bg-white/10 border-white/20 rounded-2xl shadow-sm py-2 px-3 focus:outline-none focus:ring-mint focus:border-mint">
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                            <label for="interest" class="block text-sm font-medium">Primary Interest</label>
+                            <select id="interest" name="interest" class="mt-1 block w-full bg-dark-accent border-white/20 rounded-2xl shadow-sm py-2 px-3 focus:outline-none focus:ring-mint focus:border-mint text-white">
+                                <option>Investor</option>
+                                <option>Corporate Buyer</option>
+                                <option>Government</option>
+                                <option>NGO</option>
+                                <option>Technology Partner</option>
+                                <option>Request Pitch Deck</option>
+                            </select>
+                        </div>
+                        <div class="mt-6">
+                             <label for="message" class="block text-sm font-medium">Message</label>
+                             <textarea id="message" name="message" rows="4" class="mt-1 block w-full bg-white/10 border-white/20 rounded-2xl shadow-sm py-2 px-3 focus:outline-none focus:ring-mint focus:border-mint"></textarea>
+                        </div>
+                        <div class="mt-6 text-center">
+                            <button type="submit" class="w-full px-8 py-3 bg-mint text-dark-accent font-bold rounded-2xl hover:bg-white transition shadow-lg">Submit Request</button>
+                        </div>
+                        <p class="text-xs text-center mt-4 text-white/50">By submitting, you agree to our privacy policy. We won't spam you.</p>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white">
+        <div class="container mx-auto py-12 px-4 sm:px-6 lg:px-8">
+            <div class="md:flex md:items-center md:justify-between">
+                <div class="flex justify-center space-x-6 md:order-2">
+                    <!-- Social Icons -->
+                    <a href="#" class="text-dark-accent/50 hover:text-forest-green">
+                        <span class="sr-only">Twitter</span>
+                        <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.71v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" /></svg>
+                    </a>
+                    <a href="#" class="text-dark-accent/50 hover:text-forest-green">
+                        <span class="sr-only">LinkedIn</span>
+                        <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" clip-rule="evenodd" /></svg>
+                    </a>
+                </div>
+                <div class="mt-8 md:mt-0 md:order-1">
+                    <p class="text-center text-base text-dark-accent/50">&copy; 2025 Carbon Offspring. All rights reserved.</p>
+                </div>
+            </div>
+            <div class="text-center text-sm text-dark-accent/50 mt-4">
+                <p>Credits sold after verification under Gold Standard / Verra. This demo is for presentation purposes — tokenization shown is illustrative; actual issuance and sale follow standard registry rules.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals and Drawers -->
+    <!-- Generic Modal -->
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true">
+        <div id="modal-content" class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 relative">
+            <button id="modal-close" class="absolute top-4 right-4 text-dark-accent/50 hover:text-dark-accent" aria-label="Close modal">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <div id="modal-body">
+                <!-- Modal content goes here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Flowchart Detail Drawer -->
+    <div id="drawer" class="fixed top-0 right-0 z-50 h-screen p-8 bg-white w-full max-w-md shadow-2xl transform translate-x-full" role="dialog" aria-modal="true">
+        <button id="drawer-close" class="absolute top-4 right-4 text-dark-accent/50 hover:text-dark-accent" aria-label="Close details panel">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+        <div id="drawer-content" class="overflow-y-auto h-full pb-10">
+            <!-- Drawer content goes here -->
+        </div>
+    </div>
+    
+    <!-- Embedded JSON Data & Main Script -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // --- DATA ---
+        const flowchartData = {
+            "flow": [
+                {"id":"1","title":"Project Initiation & Baseline","lead":"LUKE + CGS Green","summary":"Land ID, permissions, carbon audit, PDD creation.","outputs":["Carbon Audit Report","Baseline CO2 data"],"details": "The first phase involves identifying suitable land parcels in Chikmagalur, securing necessary permissions from local authorities and communities, conducting comprehensive carbon audits to establish a baseline, and preparing the Project Design Document (PDD)."},
+                {"id":"2","title":"Validation & Verification","lead":"Third-party verifier (TÜV / Earthood)","summary":"Verifier submission, field checks, validation report.","outputs":["Validation Certificate"],"details": "An accredited third-party verifier reviews the PDD and conducts on-site field checks to ensure the project methodology and baseline data are accurate and robust. A successful audit results in a validation certificate."},
+                {"id":"3","title":"Registration & Issuance","lead":"LUKE","summary":"Register with Gold Standard / Verra, receive VCUs.","outputs":["Verified Credits (VCUs)"],"details": "The validated project is submitted to an international carbon standard like Gold Standard or Verra. Upon successful registration and subsequent monitoring periods, the standard issues Verified Carbon Units (VCUs)."},
+                {"id":"4","title":"Tokenization & Transparency","lead":"LUKE Blockchain","summary":"Tokenize credits, attach metadata, public ledger.","outputs":["Tokenized Credits","Public Ledger"],"details": "Each VCU is represented as a unique digital token on a public blockchain. Key project documents, verification reports, and geographic data are cryptographically linked to each token, creating an immutable record."},
+                {"id":"5","title":"Monetization & Distribution","lead":"LUKE Exchange","summary":"Sale to corporates, revenue split according to rules.","outputs":["Revenue transfers","Impact payouts"],"details": "Tokenized credits are sold to corporate buyers on the open market or through direct offtake agreements. The revenue is then distributed automatically based on pre-defined smart contract rules."},
+                {"id":"6","title":"Monitoring & Expansion","lead":"CGS Green + LUKE","summary":"MRV, dashboards, re-verification, scale plan.","outputs":["Annual Impact Report", "Expansion Plan"],"details": "Continuous Monitoring, Reporting, and Verification (MRV) is conducted using remote sensing and field data. The project undergoes periodic re-verification to issue new credits. The model is designed for replication and expansion."}
+            ]
+        };
+
+        const impactData = {
+            "2025": {"co2":220000,"credits":180000,"revenue_cr":7.5,"households":1200},
+            "2026": {"co2":350000,"credits":320000,"revenue_cr":12.4,"households":2500},
+            "2027": {"co2":480000,"credits":450000,"revenue_cr":20.0,"households":4000},
+            "2028": {"co2":600000,"credits":570000,"revenue_cr":25.8,"households":6000}
+        };
+
+        // --- GLOBAL ELEMENTS ---
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const contrastToggle = document.getElementById('contrast-toggle');
+        const modal = document.getElementById('modal');
+        const modalBody = document.getElementById('modal-body');
+        const modalClose = document.getElementById('modal-close');
+        const drawer = document.getElementById('drawer');
+        const drawerContent = document.getElementById('drawer-content');
+        const drawerClose = document.getElementById('drawer-close');
+
+        // --- EVENT LISTENERS ---
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        contrastToggle.addEventListener('click', () => {
+            document.body.classList.toggle('high-contrast');
+        });
+
+        modalClose.addEventListener('click', () => modal.classList.add('hidden'));
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.add('hidden');
+        });
+        
+        drawerClose.addEventListener('click', () => drawer.style.transform = 'translateX(100%)');
+        
+        document.getElementById('contact-form-container').addEventListener('submit', function(e) {
+            e.preventDefault();
+            this.innerHTML = `<div class="text-center text-white"><h3 class="text-2xl font-bold">Thank You!</h3><p class="mt-2">Your request has been received. We'll be in touch shortly.</p></div>`;
+        });
+
+
+        // --- Contact Modal Helper ---
+        window.openContactModal = function(type) {
+            document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+            const interestSelect = document.getElementById('interest');
+            if (type === 'deck') {
+                interestSelect.value = 'Request Pitch Deck';
+            } else if (type === 'partner') {
+                interestSelect.value = 'Technology Partner';
+            }
+        }
+
+
+        // --- INITIALIZATION FUNCTIONS ---
+
+        // 1. Flowchart Initialization
+        function initFlowchart() {
+            const container = document.getElementById('flowchart-container');
+            const mobileContainer = document.getElementById('flowchart-container-mobile');
+            container.innerHTML = '';
+            mobileContainer.innerHTML = '';
+
+            flowchartData.flow.forEach((node, index) => {
+                const nodeContent = `
+                    <div class="flex-shrink-0 w-12 h-12 bg-mint text-dark-accent rounded-full flex items-center justify-center font-bold text-xl">${node.id}</div>
+                    <h3 class="mt-4 font-bold text-dark-accent">${node.title}</h3>
+                    <p class="mt-2 text-xs text-dark-accent/70">${node.lead}</p>
+                    <div class="tooltip absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-dark-accent text-white text-xs rounded py-1 px-2 w-max max-w-xs">${node.summary}</div>
+                `;
+                
+                // Desktop Node
+                const nodeEl = document.createElement('div');
+                nodeEl.className = 'group relative flex flex-col items-center p-6 bg-white rounded-2xl shadow-lg w-48 text-center cursor-pointer hover:shadow-2xl hover:-translate-y-1 transition-all duration-300';
+                nodeEl.dataset.nodeId = node.id;
+                nodeEl.innerHTML = nodeContent;
+                container.appendChild(nodeEl);
+                
+                // Add connector if not the last node
+                if (index < flowchartData.flow.length - 1) {
+                    const connector = document.createElement('div');
+                    connector.className = 'connector';
+                    const containerWidth = container.offsetWidth;
+                    const gap = (containerWidth - (flowchartData.flow.length * 192)) / (flowchartData.flow.length - 1); // 192px is node width
+                    connector.style.width = `${gap}px`;
+                    connector.style.top = '30px'; // align with the center of the number circle
+                    connector.style.left = `${(index * 192) + (index * gap) + 192}px`;
+                    container.appendChild(connector);
+                }
+
+                // Mobile Node
+                const mobileNodeEl = document.createElement('div');
+                mobileNodeEl.className = 'group relative flex flex-col items-center p-6 bg-white rounded-2xl shadow-lg w-full text-center cursor-pointer';
+                mobileNodeEl.dataset.nodeId = node.id;
+                mobileNodeEl.innerHTML = nodeContent;
+                mobileContainer.appendChild(mobileNodeEl);
+            });
+
+            // Add click listeners
+            document.querySelectorAll('[data-node-id]').forEach(el => {
+                el.addEventListener('click', () => openDrawer(el.dataset.nodeId));
+            });
+            
+            // Animation button
+            document.getElementById('play-flow-btn').addEventListener('click', () => {
+                const connectors = document.querySelectorAll('.connector');
+                connectors.forEach(c => c.classList.remove('animated'));
+                setTimeout(() => {
+                    connectors.forEach((connector, index) => {
+                        setTimeout(() => {
+                            connector.classList.add('animated');
+                        }, index * 500);
+                    });
+                }, 100);
+            });
+        }
+        
+        function openDrawer(nodeId) {
+            const node = flowchartData.flow.find(n => n.id === nodeId);
+            if (!node) return;
+            drawerContent.innerHTML = `
+                <h3 class="text-2xl font-bold text-dark-accent">${node.id}. ${node.title}</h3>
+                <p class="mt-2 text-sm font-medium text-dark-accent/70">Lead: ${node.lead}</p>
+                <p class="mt-4 text-dark-accent/90">${node.details}</p>
+                <div class="mt-6 border-t pt-4">
+                    <h4 class="font-semibold text-dark-accent">Key Outputs:</h4>
+                    <ul class="list-disc list-inside mt-2 text-dark-accent/80 space-y-1">
+                        ${node.outputs.map(o => `<li>${o}</li>`).join('')}
+                    </ul>
+                </div>
+                <div class="mt-6 space-y-3">
+                    <button class="w-full px-4 py-2 bg-forest-green text-white rounded-2xl hover:bg-dark-accent transition">Download PDD Template (PDF)</button>
+                    <button class="w-full px-4 py-2 bg-gray-200 text-dark-accent rounded-2xl hover:bg-gray-300 transition">Assign Partner</button>
+                </div>
+            `;
+            drawer.style.transform = 'translateX(0)';
+        }
+
+        // 2. Map Initialization
+        function initMap() {
+            const map = L.map('map-container').setView([13.3168, 75.7721], 10); // Centered on Chikmagalur
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                alt: 'World map showing Chikmagalur district'
+            }).addTo(map);
+
+            const geoJsonData = {
+                "type": "FeatureCollection",
+                "features": [
+                    {"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[75.7,13.4],[75.8,13.4],[75.8,13.5],[75.7,13.5],[75.7,13.4]]]},"properties":{"name":"Forest Zone A", "area": 1200, "tCO2e": 50000, "contact": "C-****-001"}},
+                    {"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[75.9,13.2],[76.0,13.2],[76.0,13.3],[75.9,13.3],[75.9,13.2]]]},"properties":{"name":"Agroforestry Zone B", "area": 800, "tCO2e": 35000, "contact": "C-****-002"}}
+                ]
+            };
+
+            L.geoJSON(geoJsonData, {
+                onEachFeature: function(feature, layer) {
+                    layer.bindPopup(`<b>${feature.properties.name}</b><br>Area: ${feature.properties.area} ha<br>Baseline: ${feature.properties.tCO2e} tCO₂e<br>Contact: ${feature.properties.contact}`);
+                },
+                style: {color: "#0F5E3B"}
+            }).addTo(map);
+        }
+        
+        // 3. Impact Section Initialization
+        function initImpactSection() {
+            const slider = document.getElementById('impact-slider');
+            const yearLabel = document.getElementById('impact-year-label');
+            const cardsContainer = document.getElementById('impact-cards');
+            const chartCanvas = document.getElementById('sequestration-chart');
+
+            function updateImpact(year) {
+                const data = impactData[year];
+                yearLabel.textContent = year;
+                cardsContainer.innerHTML = `
+                    <div class="bg-soft-background p-4 rounded-2xl text-center">
+                        <p class="text-2xl font-bold text-forest-green">${(data.co2 / 1000).toFixed(0)}k</p>
+                        <p class="text-sm text-dark-accent/70">tCO₂ Sequestered</p>
+                    </div>
+                    <div class="bg-soft-background p-4 rounded-2xl text-center">
+                        <p class="text-2xl font-bold text-forest-green">${(data.credits / 1000).toFixed(0)}k</p>
+                        <p class="text-sm text-dark-accent/70">Verified Credits</p>
+                    </div>
+                    <div class="bg-soft-background p-4 rounded-2xl text-center">
+                        <p class="text-2xl font-bold text-forest-green">₹${data.revenue_cr}</p>
+                        <p class="text-sm text-dark-accent/70">Annual Revenue (Cr)</p>
+                    </div>
+                    <div class="bg-soft-background p-4 rounded-2xl text-center">
+                        <p class="text-2xl font-bold text-forest-green">${data.households.toLocaleString()}</p>
+                        <p class="text-sm text-dark-accent/70">Households Benefited</p>
+                    </div>
+                `;
+            }
+
+            slider.addEventListener('input', (e) => updateImpact(e.target.value));
+
+            const chartData = {
+                labels: Object.keys(impactData),
+                datasets: [{
+                    label: 'CO₂ Sequestered (t)',
+                    data: Object.values(impactData).map(d => d.co2),
+                    fill: true,
+                    backgroundColor: 'rgba(121, 201, 124, 0.2)',
+                    borderColor: '#0F5E3B',
+                    tension: 0.4,
+                }]
+            };
+
+            new Chart(chartCanvas, {
+                type: 'line',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: value => `${value/1000}k` } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            updateImpact(slider.value);
+        }
+
+        // 4. Tokenization Demo Initialization
+        function initTokenization() {
+            document.getElementById('mint-demo-btn').addEventListener('click', () => {
+                modalBody.innerHTML = `
+                    <div class="text-center">
+                        <div class="mx-auto w-16 h-16 rounded-full bg-mint flex items-center justify-center">
+                           <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-dark-accent"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mt-4 text-dark-accent">Demo Token Minted!</h3>
+                        <p class="mt-2 text-sm text-dark-accent/80">This demo token represents 1 tCO₂e verified from Chikmagalur Parcel X. Metadata contains verifier certificate and GPS proof.</p>
+                        <div class="mt-4 p-4 bg-soft-background rounded-2xl text-left text-xs font-mono">
+                            <p><span class="font-bold">Token ID:</span> 0x1a2b...c3d4</p>
+                            <p><span class="font-bold">Project:</span> CO-CHIK-001</p>
+                            <p><span class="font-bold">Issued:</span> ${new Date().toISOString().split('T')[0]}</p>
+                        </div>
+                        <button id="view-metadata-btn" class="mt-4 text-sm text-forest-green font-medium">View Full Metadata (JSON)</button>
+                    </div>
+                `;
+                modal.classList.remove('hidden');
+
+                document.getElementById('view-metadata-btn').addEventListener('click', showTokenMetadata);
+            });
+        }
+
+        function showTokenMetadata() {
+            const metadata = {
+                "project_id": "CO-CHIK-001", "parcel_id": "CHIK-PARCEL-1024",
+                "issued_date": new Date().toISOString(), "verifier": "TÜV SÜD",
+                "tCO2e": 1.0, "GS_serial": "GS1-1-VCU-2025-123456",
+                "token_id": "0x1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p7q8r9s0t",
+                "provenance_url": "/api/ledger/0x1a2b..."
+            };
+            modalBody.innerHTML = `
+                <h3 class="text-xl font-bold text-dark-accent mb-4">Token Metadata</h3>
+                <pre class="bg-soft-background p-4 rounded-2xl text-xs overflow-x-auto"><code>${JSON.stringify(metadata, null, 2)}</code></pre>
+            `;
+        }
+
+        // 5. Revenue Chart Initialization
+        function initRevenueChart() {
+            const chartCanvas = document.getElementById('revenue-chart');
+            const slidersContainer = document.getElementById('revenue-sliders');
+            const payoutAmountEl = document.getElementById('payout-amount');
+            const TOTAL_REVENUE = 200000000; // 20 Cr
+            const TOTAL_HOUSEHOLDS = 4000;
+
+            const revenueData = {
+                labels: ['Farmers & Communities', 'Panchayat & Forest Funds', 'LUKE + Ops', 'Reserve / Expansion', 'Verification & Admin'],
+                datasets: [{
+                    data: [35, 20, 30, 10, 5],
+                    backgroundColor: ['#0F5E3B', '#79C97C', '#4A9D7E', '#A3D9A5', '#D1EAD2'],
+                    hoverOffset: 4
+                }]
+            };
+
+            const revenueChart = new Chart(chartCanvas, {
+                type: 'doughnut',
+                data: revenueData,
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+
+            revenueData.labels.forEach((label, index) => {
+                const value = revenueData.datasets[0].data[index];
+                const sliderWrapper = document.createElement('div');
+                sliderWrapper.innerHTML = `
+                    <label class="block text-sm font-medium text-dark-accent flex justify-between">
+                        <span>${label}</span>
+                        <span id="label-${index}">${value}%</span>
+                    </label>
+                    <input type="range" min="0" max="100" value="${value}" class="w-full revenue-slider" data-index="${index}">
+                `;
+                slidersContainer.appendChild(sliderWrapper);
+            });
+
+            function updateChart() {
+                const sliders = Array.from(document.querySelectorAll('.revenue-slider'));
+                let currentValues = sliders.map(s => parseInt(s.value));
+                revenueChart.data.datasets[0].data = currentValues;
+                revenueChart.update();
+                
+                sliders.forEach((slider, index) => {
+                    document.getElementById(`label-${index}`).textContent = `${slider.value}%`;
+                });
+
+                const farmerShare = currentValues[0] / 100;
+                const totalFarmerPayout = TOTAL_REVENUE * farmerShare;
+                const perHouseholdPayout = totalFarmerPayout / TOTAL_HOUSEHOLDS;
+                payoutAmountEl.textContent = `₹${Math.round(perHouseholdPayout).toLocaleString('en-IN')}`;
+            }
+
+            document.querySelectorAll('.revenue-slider').forEach(slider => {
+                slider.addEventListener('input', updateChart);
+            });
+        }
+
+
+        // --- Run All Initializations ---
+        initFlowchart();
+        initMap();
+        initImpactSection();
+        initTokenization();
+        initRevenueChart();
+        
+        // Re-init flowchart on resize to calculate connectors correctly
+        window.addEventListener('resize', initFlowchart);
+    });
+    </script>
+</body>
+</html>
+
